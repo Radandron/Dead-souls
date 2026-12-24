@@ -7,131 +7,192 @@
 <style>
   :root {
     --bg: #f6f4f1; --card: #ffffff; --text: #1d1b19; --muted: #6b665f;
-    --accent: #b3261e; --bar: #1d1b19; --line: #e2ddd6;
+    --accent: #b3261e; --bar: #1d1b19; --line: #e2ddd6; color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --bg: #121110; --card: #1c1a19; --text: #ece8e3; --muted: #9a948c;
-      --accent: #e0574e; --bar: #ece8e3; --line: #2e2b28;
+      --accent: #e0574e; --bar: #ece8e3; --line: #2e2b28; color-scheme: dark;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #121110; --card: #1c1a19; --text: #ece8e3; --muted: #9a948c;
-    --accent: #e0574e; --bar: #ece8e3; --line: #2e2b28;
-  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { margin: 0 0 4px; font-size: 28px; }
+  h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
   h1 span { color: var(--accent); }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  .card { background: var(--card); border: 1px solid var(--line);
-          border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  h2 { margin: 36px 0 4px; font-size: 20px; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; }
+  .sub { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 16px 0; }
+  .big { font-size: clamp(44px, 13vw, 76px); font-weight: 700; line-height: 1; color: var(--text); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .facts b { display: block; font-size: 22px; line-height: 1.3; }
+  .facts span { color: var(--muted); font-size: 14px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .item { padding: 14px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .item:last-child { padding-bottom: 0; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
   .name { font-weight: 600; }
-  .score { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
-  .bar { height: 8px; background: var(--line); border-radius: 4px; margin: 8px 0 12px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--bar); }
-  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  label { font-size: 12px; color: var(--muted); display: block; }
-  input { width: 100%; padding: 6px 8px; border: 1px solid var(--line);
-          border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
-  .src { margin-top: 8px; }
-  .demo { font-size: 11px; color: var(--accent); margin-left: 6px; }
-  button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
-           background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
-  .formula { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); }
-  @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+  .val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 12px; margin: 8px 0; }
+  .fill { display: flex; gap: 2px; height: 100%; min-width: 3px; }
+  .fill i { display: block; height: 100%; min-width: 0; }
+  .fill i:last-child { border-radius: 0 4px 4px 0; }
+  .ok { background: var(--bar); } .no { background: var(--accent); }
+  .slide { display: grid; grid-template-columns: auto 1fr 3.2em; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); }
+  .slide output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; min-width: 0; height: 28px; margin: 0; accent-color: var(--accent); }
+  .small { font-size: 14px; color: var(--muted); }
+  button { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  textarea { width: 100%; height: 14em; margin-top: 12px; font: 13px/1.4 ui-monospace, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .formula { font-family: ui-monospace, monospace; font-size: 14px; }
+  li { margin-bottom: 8px; } ul { padding-left: 20px; margin: 0; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>Мёртвые <span>души</span></h1>
-  <p class="sub">Какую лепту мультиваки вносят в каждую сферу. Каркас, данные вносятся вручную.</p>
+  <p class="sub">Сколько времени человечества съели мультиваки.</p>
 
   <div class="card">
-    <div class="formula">лепта = доля × (0.5 + 0.5 × глубина) × охват × 100</div>
-    <p class="sub" style="margin:8px 0 0">
-      <b>Доля</b>: какой процент всех разговоров с мультиваками приходится на сферу.<br>
-      <b>Глубина</b> (0–1): мультивак помогает человеку (0) или делает работу вместо него (1).<br>
-      <b>Охват</b> (0–1): насколько сфера вообще уже затронута.
-    </p>
+    <div class="big" id="total"></div>
+    <div>часов в день</div>
+    <div class="facts">
+      <div><b id="souls"></b><span>мёртвых душ в сутки: столько целых жизней по <i id="life" style="font-style:normal"></i> года</span></div>
+      <div><b id="noise"></b><span id="noiseNote"></span></div>
+    </div>
   </div>
 
-  <div id="list"></div>
+  <h2>По сферам</h2>
+  <p class="sub">Млн часов в день. Ползунок решает, какая часть сферы билиберда. Это взгляд автора, не измерение.</p>
+  <div class="key"><span><i class="ok"></i>по делу</span><span><i class="no"></i>билиберда</span></div>
+  <div class="card" id="spheres"></div>
+  <div class="btns">
+    <button id="copy">Скопировать мои коэффициенты</button>
+    <button id="reset">Сбросить ползунки</button>
+  </div>
+  <textarea id="out" hidden readonly aria-label="Коэффициенты для data.js"></textarea>
 
-  <button id="add">+ сфера</button>
-  <button id="reset">Сбросить к демо</button>
+  <h2>По мультивакам</h2>
+  <p class="sub">Млн часов в день.</p>
+  <div class="card" id="bots"></div>
+
+  <h2>За бортом</h2>
+  <p class="sub">Этих в сумме нет, потому что не хватает цифр. Так что настоящий итог, скорее всего, больше.</p>
+  <div class="card"><ul id="missing"></ul></div>
+
+  <details class="card">
+    <summary>Как это посчитано</summary>
+    <p class="formula" style="margin-top:12px">часы в день = люди в месяц × минуты в месяц ÷ 60 ÷ 30,4</p>
+    <ul>
+      <li>Люди и минуты: оценки аналитиков, а не отчёты самих компаний. Минуты измерены в мобильных приложениях, время в браузере может отличаться.</li>
+      <li>Часы складываются без двойного счёта: десять минут в одном мультиваке и десять в другом дают двадцать.</li>
+      <li>Сферы взяты из <a href="https://www.nber.org/papers/w34255">исследования ChatGPT</a> (май 2024 – июнь 2025). Там доли сообщений, а не времени: считаем, что сообщения во всех сферах одинаково долгие.</li>
+      <li>Для остальных мультиваков разбивка та же, что у ChatGPT. У Claude своя доля кода, 35% (<a href="https://anthropic.com/research/economic-index-march-2026-report">Anthropic</a>, февраль 2026).</li>
+      <li>Для сверки: Sensor Tower прогнозировал 36 млрд часов во всех ИИ-приложениях за первую половину 2026 года, это около 199 млн в день.</li>
+      <li>Продолжительность жизни: 73,3 года, ООН, 2024.</li>
+    </ul>
+  </details>
+  <p class="small">Данные обновлены: <span id="updated"></span></p>
 </main>
 
+<script src="data.js"></script>
 <script>
-// ДЕМО-ЦИФРЫ — заглушки, не данные. Заменить на цифры из источников.
-const DEMO = [
-  { name: "Программирование",       share: 10, depth: 0.7, reach: 0.8, src: "" },
-  { name: "Тексты и письма",        share: 15, depth: 0.6, reach: 0.7, src: "" },
-  { name: "Поддержка клиентов",     share: 3,  depth: 0.8, reach: 0.5, src: "" },
-  { name: "Образование",            share: 10, depth: 0.3, reach: 0.6, src: "" },
-  { name: "Советы: здоровье, быт",  share: 20, depth: 0.2, reach: 0.6, src: "" },
-  { name: "Билиберда",              share: 42, depth: 0.1, reach: 0.9, src: "" },
-];
-const KEY = "dead-souls-v1";
+const D = window.DATA, KEY = "dead-souls-noise-v2";
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-function load() {
-  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
-  return structuredClone(DEMO);
-}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(spheres)); } catch (e) {} }
+let mine = {};
+try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const noiseOf = s => s.noNoise ? 0 : (mine[s.id] ?? window.NOISE[s.id] ?? 0.5);
 
-let spheres = load();
+// ФОРМУЛА. Млн часов в день у одного мультивака
+const botHours = b => b.users * b.minutes / 60 / D.daysInMonth;
 
-// Формула — менять здесь
-function lepta(s) {
-  const share = Math.max(0, +s.share || 0) / 100;
-  const depth = Math.min(1, Math.max(0, +s.depth || 0));
-  const reach = Math.min(1, Math.max(0, +s.reach || 0));
-  return share * (0.5 + 0.5 * depth) * reach * 100;
+// Какую долю часов мультивака забирает сфера (сумма по сферам = 1)
+function shareOf(bot, s) {
+  const own = bot.own || {};
+  if (s.id in own) return own[s.id] / 100;
+  const ownSum = Object.values(own).reduce((a, x) => a + x, 0) / 100;
+  const rest = D.spheres.filter(x => !(x.id in own)).reduce((a, x) => a + x.share, 0);
+  return s.share / rest * (1 - ownSum);
 }
 
-function render() {
-  const list = document.getElementById("list");
-  const scored = spheres.map((s, i) => ({ s, i, v: lepta(s) })).sort((a, b) => b.v - a.v);
-  const max = Math.max(...scored.map(x => x.v), 0.0001);
-  list.innerHTML = "";
-  for (const { s, i, v } of scored) {
-    const isDemo = !s.src;
-    const el = document.createElement("div");
-    el.className = "card";
-    el.innerHTML = `
-      <div class="row">
-        <input data-k="name" value="${s.name}" class="name" style="border:none;background:none;padding:0">
-        <span class="score">${v.toFixed(1)}${isDemo ? '<span class="demo">демо</span>' : ""}</span>
-      </div>
-      <div class="bar"><i style="width:${(v / max * 100).toFixed(1)}%"></i></div>
-      <div class="fields">
-        <div><label>Доля, %</label><input data-k="share" type="number" min="0" max="100" value="${s.share}"></div>
-        <div><label>Глубина, 0–1</label><input data-k="depth" type="number" step="0.1" min="0" max="1" value="${s.depth}"></div>
-        <div><label>Охват, 0–1</label><input data-k="reach" type="number" step="0.1" min="0" max="1" value="${s.reach}"></div>
-      </div>
-      <div class="src"><label>Источник (ссылка или название)</label><input data-k="src" value="${s.src}"></div>`;
-    el.querySelectorAll("input").forEach(inp => {
-      inp.addEventListener("change", () => {
-        spheres[i][inp.dataset.k] = inp.type === "number" ? parseFloat(inp.value) : inp.value;
-        save(); render();
-      });
-    });
-    list.appendChild(el);
+const total = D.bots.reduce((a, b) => a + botHours(b), 0);
+const rows = D.spheres
+  .map(s => ({ s, h: D.bots.reduce((a, b) => a + botHours(b) * shareOf(b, s), 0) }))
+  .sort((a, b) => !!a.s.noNoise - !!b.s.noNoise || b.h - a.h);
+
+function build() {
+  $("total").textContent = fmt(total) + " млн";
+  $("souls").textContent = fmt(total * 1e6 / (D.lifeYears * 365.25 * 24));
+  $("life").textContent = fmt(D.lifeYears, 1);
+  $("updated").textContent = D.updated.split("-").reverse().join(".");
+
+  const max = Math.max(...rows.map(r => r.h));
+  $("spheres").innerHTML = rows.map(({ s, h }) => `
+    <div class="item">
+      <div class="row"><span class="name">${s.name}</span><span class="val">${fmt(h, 1)}</span></div>
+      <div class="bar"><div class="fill" style="width:${h / max * 100}%"><i class="ok" id="ok-${s.id}"></i><i class="no" id="no-${s.id}"></i></div></div>
+      ${s.noNoise ? '<div class="small">Исследователи не смогли отнести к теме, в билиберде не участвует.</div>' : `
+      <label class="slide"><span>Билиберда</span>
+        <input type="range" min="0" max="1" step="0.05" data-id="${s.id}" aria-label="Билиберда: ${s.name}">
+        <output id="v-${s.id}"></output></label>`}
+    </div>`).join("");
+
+  const bots = [...D.bots].sort((a, b) => botHours(b) - botHours(a));
+  const bmax = botHours(bots[0]);
+  $("bots").innerHTML = bots.map(b => `
+    <div class="item">
+      <div class="row"><span class="name">${b.name}</span><span class="val">${fmt(botHours(b), 1)}</span></div>
+      <div class="bar"><div class="fill" style="width:${botHours(b) / bmax * 100}%"><i class="ok" style="flex:1"></i></div></div>
+      <div class="small">${fmt(b.users)} млн человек × ${fmt(b.minutes, b.minutes % 1 ? 1 : 0)} мин в месяц. <a href="${b.url}">${b.src}</a>, ${b.when}</div>
+    </div>`).join("");
+  $("missing").innerHTML = D.missing.map(m => `<li><b>${m.name}</b>: ${m.why}</li>`).join("");
+
+  document.querySelectorAll("input[type=range]").forEach(inp => inp.addEventListener("input", () => {
+    mine[inp.dataset.id] = +inp.value;
+    try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
+    update();
+  }));
+}
+
+function update() {
+  let noise = 0;
+  for (const { s, h } of rows) {
+    const k = noiseOf(s);
+    noise += h * k;
+    const ok = $("ok-" + s.id), no = $("no-" + s.id);
+    ok.style.flex = 1 - k; no.style.flex = k;
+    ok.hidden = k === 1; no.hidden = k === 0;
+    ok.style.display = k === 1 ? "none" : ""; no.style.display = k === 0 ? "none" : "";
+    if (s.noNoise) continue;
+    document.querySelector(`[data-id="${s.id}"]`).value = k;
+    $("v-" + s.id).textContent = fmt(k * 100) + "%";
   }
+  const untouched = D.spheres.every(s => s.noNoise || noiseOf(s) === 0.5);
+  $("noise").textContent = untouched ? "?" : fmt(noise / total * 100) + "%";
+  $("noiseNote").textContent = untouched
+    ? "билиберды: ползунки ещё не выставлены"
+    : `билиберды, это ${fmt(noise)} млн часов в день`;
 }
 
-document.getElementById("add").onclick = () => {
-  spheres.push({ name: "Новая сфера", share: 0, depth: 0.5, reach: 0.5, src: "" });
-  save(); render();
+$("reset").onclick = () => { mine = {}; try { localStorage.removeItem(KEY); } catch (e) {} $("out").hidden = true; update(); };
+$("copy").onclick = async () => {
+  const text = "window.NOISE = {\n" + D.spheres.filter(s => !s.noNoise)
+    .map(s => `  ${s.id}: ${noiseOf(s)},`).join("\n") + "\n};";
+  $("out").value = text; $("out").hidden = false; $("out").select();
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Скопировано"; }
+  catch (e) { $("copy").textContent = "Скопируй из поля ниже"; }
+  setTimeout(() => $("copy").textContent = "Скопировать мои коэффициенты", 2500);
 };
-document.getElementById("reset").onclick = () => {
-  spheres = structuredClone(DEMO); save(); render();
-};
-render();
+build(); update();
 </script>
 </body>
 </html>
