@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мёртвые души</title>
+<style>
+  :root {
+    --bg: #f6f4f1; --card: #ffffff; --text: #1d1b19; --muted: #6b665f;
+    --accent: #b3261e; --bar: #1d1b19; --line: #e2ddd6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121110; --card: #1c1a19; --text: #ece8e3; --muted: #9a948c;
+      --accent: #e0574e; --bar: #ece8e3; --line: #2e2b28;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121110; --card: #1c1a19; --text: #ece8e3; --muted: #9a948c;
+    --accent: #e0574e; --bar: #ece8e3; --line: #2e2b28;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line);
+          border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .name { font-weight: 600; }
+  .score { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; margin: 8px 0 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--bar); }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  label { font-size: 12px; color: var(--muted); display: block; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid var(--line);
+          border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  .src { margin-top: 8px; }
+  .demo { font-size: 11px; color: var(--accent); margin-left: 6px; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .formula { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); }
+  @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Мёртвые <span>души</span></h1>
+  <p class="sub">Какую лепту мультиваки вносят в каждую сферу. Каркас, данные вносятся вручную.</p>
+
+  <div class="card">
+    <div class="formula">лепта = доля × (0.5 + 0.5 × глубина) × охват × 100</div>
+    <p class="sub" style="margin:8px 0 0">
+      <b>Доля</b>: какой процент всех разговоров с мультиваками приходится на сферу.<br>
+      <b>Глубина</b> (0–1): мультивак помогает человеку (0) или делает работу вместо него (1).<br>
+      <b>Охват</b> (0–1): насколько сфера вообще уже затронута.
+    </p>
+  </div>
+
+  <div id="list"></div>
+
+  <button id="add">+ сфера</button>
+  <button id="reset">Сбросить к демо</button>
+</main>
+
+<script>
+// ДЕМО-ЦИФРЫ — заглушки, не данные. Заменить на цифры из источников.
+const DEMO = [
+  { name: "Программирование",       share: 10, depth: 0.7, reach: 0.8, src: "" },
+  { name: "Тексты и письма",        share: 15, depth: 0.6, reach: 0.7, src: "" },
+  { name: "Поддержка клиентов",     share: 3,  depth: 0.8, reach: 0.5, src: "" },
+  { name: "Образование",            share: 10, depth: 0.3, reach: 0.6, src: "" },
+  { name: "Советы: здоровье, быт",  share: 20, depth: 0.2, reach: 0.6, src: "" },
+  { name: "Билиберда",              share: 42, depth: 0.1, reach: 0.9, src: "" },
+];
+const KEY = "dead-souls-v1";
+
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
+  return structuredClone(DEMO);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(spheres)); } catch (e) {} }
+
+let spheres = load();
+
+// Формула — менять здесь
+function lepta(s) {
+  const share = Math.max(0, +s.share || 0) / 100;
+  const depth = Math.min(1, Math.max(0, +s.depth || 0));
+  const reach = Math.min(1, Math.max(0, +s.reach || 0));
+  return share * (0.5 + 0.5 * depth) * reach * 100;
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const scored = spheres.map((s, i) => ({ s, i, v: lepta(s) })).sort((a, b) => b.v - a.v);
+  const max = Math.max(...scored.map(x => x.v), 0.0001);
+  list.innerHTML = "";
+  for (const { s, i, v } of scored) {
+    const isDemo = !s.src;
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <div class="row">
+        <input data-k="name" value="${s.name}" class="name" style="border:none;background:none;padding:0">
+        <span class="score">${v.toFixed(1)}${isDemo ? '<span class="demo">демо</span>' : ""}</span>
+      </div>
+      <div class="bar"><i style="width:${(v / max * 100).toFixed(1)}%"></i></div>
+      <div class="fields">
+        <div><label>Доля, %</label><input data-k="share" type="number" min="0" max="100" value="${s.share}"></div>
+        <div><label>Глубина, 0–1</label><input data-k="depth" type="number" step="0.1" min="0" max="1" value="${s.depth}"></div>
+        <div><label>Охват, 0–1</label><input data-k="reach" type="number" step="0.1" min="0" max="1" value="${s.reach}"></div>
+      </div>
+      <div class="src"><label>Источник (ссылка или название)</label><input data-k="src" value="${s.src}"></div>`;
+    el.querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("change", () => {
+        spheres[i][inp.dataset.k] = inp.type === "number" ? parseFloat(inp.value) : inp.value;
+        save(); render();
+      });
+    });
+    list.appendChild(el);
+  }
+}
+
+document.getElementById("add").onclick = () => {
+  spheres.push({ name: "Новая сфера", share: 0, depth: 0.5, reach: 0.5, src: "" });
+  save(); render();
+};
+document.getElementById("reset").onclick = () => {
+  spheres = structuredClone(DEMO); save(); render();
+};
+render();
+</script>
+</body>
+</html>
