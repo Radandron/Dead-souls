@@ -1,0 +1,22 @@
+name: Дозор
+
+on:
+  schedule:
+    - cron: "43 5 * * *" # каждый день в 05:43 UTC: зимой 6:43, летом 7:43 по Франкфурту
+  workflow_dispatch: # кнопка Run workflow, чтобы запустить руками
+
+permissions:
+  contents: read # файлы только читает
+  issues: write # и может открыть Issue
+
+concurrency: watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
