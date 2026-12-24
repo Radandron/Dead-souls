@@ -16,9 +16,15 @@
     }
   }
   * { box-sizing: border-box; }
+  html[lang=ru] .en, html[lang=en] .ru { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .lang { display: flex; gap: 4px; }
+  .lang button { min-width: 44px; padding: 8px; font-size: 14px; color: var(--muted); }
+  .lang button[aria-pressed=true] { color: var(--text); border-color: var(--text); font-weight: 600; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
   h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
+  h1 b { font-weight: inherit; }
   h1 span { color: var(--accent); }
   h2 { margin: 36px 0 4px; font-size: 20px; }
   p { margin: 0 0 12px; }
@@ -57,56 +63,68 @@
 </head>
 <body>
 <main>
-  <h1>Мёртвые <span>души</span></h1>
-  <p class="sub">Сколько времени человечества съели мультиваки.</p>
+  <div class="top">
+    <h1><b class="ru">Мёртвые <span>души</span></b><b class="en" lang="en">Dead <span>Souls</span></b></h1>
+    <div class="lang" role="group" aria-label="Язык / Language">
+      <button data-lang="ru" lang="ru" aria-label="Русский">RU</button><button data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+  <p class="sub"><span class="ru">Сколько времени человечества съели мультиваки.</span><span class="en" lang="en">How much of humanity’s time the multivacs have eaten. A multivac is an AI chatbot, after Asimov’s all-knowing computer.</span></p>
 
   <div class="card">
     <div class="big" id="total"></div>
-    <div>часов в день</div>
+    <div><span class="ru">часов в день</span><span class="en" lang="en">hours a day</span></div>
     <div class="facts">
-      <div><b id="souls"></b><span>мёртвых душ в сутки: столько целых жизней по <i id="life" style="font-style:normal"></i> года</span></div>
+      <div><b id="souls"></b><span id="soulsNote"></span></div>
       <div><b id="noise"></b><span id="noiseNote"></span></div>
     </div>
   </div>
 
-  <h2>По сферам</h2>
-  <p class="sub">Млн часов в день. Ползунок решает, какая часть сферы билиберда. Это взгляд автора, не измерение.</p>
-  <div class="key"><span><i class="ok"></i>по делу</span><span><i class="no"></i>билиберда</span></div>
+  <h2><span class="ru">По сферам</span><span class="en" lang="en">By topic</span></h2>
+  <p class="sub"><span class="ru">Млн часов в день. Ползунок решает, какая часть сферы билиберда. Это взгляд автора, не измерение.</span><span class="en" lang="en">Millions of hours a day. The slider sets how much of a topic is gibberish. That is the author’s opinion, not a measurement.</span></p>
+  <div class="key"><span><i class="ok"></i><span class="ru">по делу</span><span class="en" lang="en">useful</span></span><span><i class="no"></i><span class="ru">билиберда</span><span class="en" lang="en">gibberish</span></span></div>
   <div class="card" id="spheres"></div>
   <div class="btns">
-    <button id="copy">Скопировать мои коэффициенты</button>
-    <button id="reset">Сбросить ползунки</button>
+    <button id="copy"></button>
+    <button id="reset"><span class="ru">Сбросить ползунки</span><span class="en" lang="en">Reset sliders</span></button>
   </div>
-  <textarea id="out" hidden readonly aria-label="Коэффициенты для data.js"></textarea>
+  <textarea id="out" hidden readonly aria-label="data.js"></textarea>
 
-  <h2>По мультивакам</h2>
-  <p class="sub">Млн часов в день.</p>
+  <h2><span class="ru">По мультивакам</span><span class="en" lang="en">By multivac</span></h2>
+  <p class="sub"><span class="ru">Млн часов в день.</span><span class="en" lang="en">Millions of hours a day.</span></p>
   <div class="card" id="bots"></div>
 
-  <h2>За бортом</h2>
-  <p class="sub">Этих в сумме нет, потому что не хватает цифр. Так что настоящий итог, скорее всего, больше.</p>
+  <h2><span class="ru">За бортом</span><span class="en" lang="en">Left out</span></h2>
+  <p class="sub"><span class="ru">Этих в сумме нет, потому что не хватает цифр. Так что настоящий итог, скорее всего, больше.</span><span class="en" lang="en">These are not in the total because figures are missing, so the real total is probably higher.</span></p>
   <div class="card"><ul id="missing"></ul></div>
 
   <details class="card">
-    <summary>Как это посчитано</summary>
-    <p class="formula" style="margin-top:12px">часы в день = люди в месяц × минуты в месяц ÷ 60 ÷ 30,4</p>
+    <summary><span class="ru">Как это посчитано</span><span class="en" lang="en">How this is calculated</span></summary>
+    <p class="formula" style="margin-top:12px"><span class="ru">часы в день = люди в месяц × минуты в месяц ÷ 60 ÷ 30,4</span><span class="en" lang="en">hours a day = people a month × minutes a month ÷ 60 ÷ 30.4</span></p>
     <ul>
-      <li>Люди и минуты: оценки аналитиков, а не отчёты самих компаний. Минуты измерены в мобильных приложениях, время в браузере может отличаться.</li>
-      <li>Часы складываются без двойного счёта: десять минут в одном мультиваке и десять в другом дают двадцать.</li>
-      <li>Сферы взяты из <a href="https://www.nber.org/papers/w34255">исследования ChatGPT</a> (май 2024 – июнь 2025). Там доли сообщений, а не времени: считаем, что сообщения во всех сферах одинаково долгие.</li>
-      <li>Для остальных мультиваков разбивка та же, что у ChatGPT. У Claude своя доля кода, 35% (<a href="https://anthropic.com/research/economic-index-march-2026-report">Anthropic</a>, февраль 2026).</li>
-      <li>Для сверки: Sensor Tower прогнозировал 36 млрд часов во всех ИИ-приложениях за первую половину 2026 года, это около 199 млн в день.</li>
-      <li>Продолжительность жизни: 73,3 года, ООН, 2024.</li>
+      <li><span class="ru">Люди и минуты: оценки аналитиков, а не отчёты самих компаний. Минуты измерены в мобильных приложениях, время в браузере может отличаться.</span><span class="en" lang="en">People and minutes are analysts’ estimates, not company reports. Minutes were measured in mobile apps; time in a browser may differ.</span></li>
+      <li><span class="ru">Часы складываются без двойного счёта: десять минут в одном мультиваке и десять в другом дают двадцать.</span><span class="en" lang="en">Adding hours counts nothing twice: ten minutes in one multivac and ten in another make twenty.</span></li>
+      <li><span class="ru">Сферы взяты из <a href="https://www.nber.org/papers/w34255">исследования ChatGPT</a> (май 2024 – июнь 2025). Там доли сообщений, а не времени: считаем, что сообщения во всех сферах одинаково долгие.</span><span class="en" lang="en">Topics come from a <a href="https://www.nber.org/papers/w34255">study of ChatGPT</a> (May 2024 – June 2025). It gives shares of messages, not time, so we assume a message takes equally long in every topic.</span></li>
+      <li><span class="ru">Для остальных мультиваков разбивка та же, что у ChatGPT. У Claude своя доля кода, 35% (<a href="https://anthropic.com/research/economic-index-march-2026-report">Anthropic</a>, февраль 2026).</span><span class="en" lang="en">The other multivacs use ChatGPT’s breakdown. Claude has its own share for code, 35% (<a href="https://anthropic.com/research/economic-index-march-2026-report">Anthropic</a>, February 2026).</span></li>
+      <li><span class="ru">Для сверки: Sensor Tower прогнозировал 36 млрд часов во всех ИИ-приложениях за первую половину 2026 года, это около 199 млн в день.</span><span class="en" lang="en">As a cross-check, Sensor Tower projected 36 billion hours in all AI apps for the first half of 2026, or about 199 million a day.</span></li>
+      <li><span class="ru">Продолжительность жизни: 73,3 года, ООН, 2024.</span><span class="en" lang="en">Life expectancy: 73.3 years, UN, 2024.</span></li>
     </ul>
   </details>
-  <p class="small">Данные обновлены: <span id="updated"></span></p>
+  <p class="small"><span class="ru">Данные обновлены:</span><span class="en" lang="en">Data updated:</span> <span id="updated"></span></p>
 </main>
 
 <script src="data.js"></script>
 <script>
 const D = window.DATA, KEY = "dead-souls-noise-v2";
 const $ = id => document.getElementById(id);
-const fmt = (n, d = 0) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ЯЗЫК: ?lang=en в адресе, потом сохранённый выбор, потом язык браузера
+const LKEY = "dead-souls-lang";
+let lang = new URLSearchParams(location.search).get("lang");
+if (lang !== "ru" && lang !== "en") { try { lang = localStorage.getItem(LKEY); } catch (e) {} }
+if (lang !== "ru" && lang !== "en") lang = (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+const t = (ru, en) => lang === "en" ? en : ru;
+const fmt = (n, d = 0) => n.toLocaleString(t("ru-RU", "en-US"), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 let mine = {};
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -130,19 +148,20 @@ const rows = D.spheres
   .sort((a, b) => !!a.s.noNoise - !!b.s.noNoise || b.h - a.h);
 
 function build() {
-  $("total").textContent = fmt(total) + " млн";
+  $("total").textContent = fmt(total) + t(" млн", " million");
   $("souls").textContent = fmt(total * 1e6 / (D.lifeYears * 365.25 * 24));
-  $("life").textContent = fmt(D.lifeYears, 1);
-  $("updated").textContent = D.updated.split("-").reverse().join(".");
+  $("soulsNote").textContent = t(`мёртвых душ в сутки: столько целых жизней по ${fmt(D.lifeYears, 1)} года`,
+    `dead souls a day: that many whole lives of ${fmt(D.lifeYears, 1)} years`);
+  $("updated").textContent = t(D.updated.split("-").reverse().join("."), D.updated);
 
   const max = Math.max(...rows.map(r => r.h));
   $("spheres").innerHTML = rows.map(({ s, h }) => `
     <div class="item">
-      <div class="row"><span class="name">${s.name}</span><span class="val">${fmt(h, 1)}</span></div>
+      <div class="row"><span class="name">${t(s.name, s.en)}</span><span class="val">${fmt(h, 1)}</span></div>
       <div class="bar"><div class="fill" style="width:${h / max * 100}%"><i class="ok" id="ok-${s.id}"></i><i class="no" id="no-${s.id}"></i></div></div>
-      ${s.noNoise ? '<div class="small">Исследователи не смогли отнести к теме, в билиберде не участвует.</div>' : `
-      <label class="slide"><span>Билиберда</span>
-        <input type="range" min="0" max="1" step="0.05" data-id="${s.id}" aria-label="Билиберда: ${s.name}">
+      ${s.noNoise ? `<div class="small">${t("Исследователи не смогли отнести к теме, в билиберде не участвует.", "The researchers could not assign a topic, so this is left out of the gibberish count.")}</div>` : `
+      <label class="slide"><span>${t("Билиберда", "Gibberish")}</span>
+        <input type="range" min="0" max="1" step="0.05" data-id="${s.id}" aria-label="${t("Билиберда: " + s.name, "Gibberish: " + s.en)}">
         <output id="v-${s.id}"></output></label>`}
     </div>`).join("");
 
@@ -152,9 +171,9 @@ function build() {
     <div class="item">
       <div class="row"><span class="name">${b.name}</span><span class="val">${fmt(botHours(b), 1)}</span></div>
       <div class="bar"><div class="fill" style="width:${botHours(b) / bmax * 100}%"><i class="ok" style="flex:1"></i></div></div>
-      <div class="small">${fmt(b.users)} млн человек × ${fmt(b.minutes, b.minutes % 1 ? 1 : 0)} мин в месяц. <a href="${b.url}">${b.src}</a>, ${b.when}</div>
+      <div class="small">${fmt(b.users)} ${t("млн человек", "million people")} × ${fmt(b.minutes, b.minutes % 1 ? 1 : 0)} ${t("мин в месяц", "min a month")}. <a href="${b.url}">${b.src}</a>, ${t(b.when, b.whenEn)}</div>
     </div>`).join("");
-  $("missing").innerHTML = D.missing.map(m => `<li><b>${m.name}</b>: ${m.why}</li>`).join("");
+  $("missing").innerHTML = D.missing.map(m => `<li><b>${m.name}</b>: ${t(m.why, m.whyEn)}</li>`).join("");
 
   document.querySelectorAll("input[type=range]").forEach(inp => inp.addEventListener("input", () => {
     mine[inp.dataset.id] = +inp.value;
@@ -179,8 +198,8 @@ function update() {
   const untouched = D.spheres.every(s => s.noNoise || noiseOf(s) === 0.5);
   $("noise").textContent = untouched ? "?" : fmt(noise / total * 100) + "%";
   $("noiseNote").textContent = untouched
-    ? "билиберды: ползунки ещё не выставлены"
-    : `билиберды, это ${fmt(noise)} млн часов в день`;
+    ? t("билиберды: ползунки ещё не выставлены", "gibberish: the sliders are not set yet")
+    : t(`билиберды, это ${fmt(noise)} млн часов в день`, `gibberish, or ${fmt(noise)} million hours a day`);
 }
 
 $("reset").onclick = () => { mine = {}; try { localStorage.removeItem(KEY); } catch (e) {} $("out").hidden = true; update(); };
@@ -188,11 +207,26 @@ $("copy").onclick = async () => {
   const text = "window.NOISE = {\n" + D.spheres.filter(s => !s.noNoise)
     .map(s => `  ${s.id}: ${noiseOf(s)},`).join("\n") + "\n};";
   $("out").value = text; $("out").hidden = false; $("out").select();
-  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Скопировано"; }
-  catch (e) { $("copy").textContent = "Скопируй из поля ниже"; }
-  setTimeout(() => $("copy").textContent = "Скопировать мои коэффициенты", 2500);
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = t("Скопировано", "Copied"); }
+  catch (e) { $("copy").textContent = t("Скопируй из поля ниже", "Copy from the box below"); }
+  setTimeout(copyLabel, 2500);
 };
-build(); update();
+const copyLabel = () => $("copy").textContent = t("Скопировать мои коэффициенты", "Copy my settings");
+
+function show() {
+  document.documentElement.lang = lang;
+  document.title = t("Мёртвые души", "Dead Souls");
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  copyLabel(); build(); update();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LKEY, lang); } catch (e) {}
+  // убираем ?lang= из адреса, чтобы ссылка не спорила с выбором
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  show();
+});
+show();
 </script>
 </body>
 </html>
