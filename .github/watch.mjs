@@ -14,9 +14,15 @@ const SANE = [0.4, 4];      // во сколько раз цифра может 
 const SOURCES = ["Sensor Tower", "QuestMobile"]; // чьи новые отчёты ловить
 
 // Другие имена мультиваков. Кого тут нет, того ищем просто по имени из data.js.
-const ALIASES = { Doubao: ["Doubao", "豆包"] };
+const ALIASES = {
+  Doubao: ["Doubao", "豆包"],
+  Yuanbao: ["Yuanbao", "元宝"],
+  Qianwen: ["Qianwen", "Qwen", "千问"],
+};
 // Однофамильцы: в таких фразах речь не о самом мультиваке.
-const NOT_IT = /GitHub Copilot|(?:Microsoft|M|Office) ?365|Copilot\+|Claude Code|Gemini (?:exchange|crypto)/i;
+const NOT_IT = /GitHub Copilot|(?:Microsoft|M|Office) ?365|Copilot\+|Claude Code|Gemini (?:exchange|crypto)|千问办公/i;
+// «А, Б и В: 1, 2 и 3 соответственно». Кому какая цифра, скрипт не разберёт, пропускаем.
+const MIXED = /分别|对应|respectively/i;
 
 // ---------- Что сейчас в data.js ----------
 const box = { window: {} };
@@ -47,7 +53,7 @@ function period(s) {
 export function extract(text) {
   const out = [];
   for (const s of text.split(/(?<=[.!?。；;])\s+|(?<=[。；])|\n/)) {
-    if (NOT_IT.test(s)) continue;
+    if (NOT_IT.test(s) || MIXED.test(s)) continue;
     const marks = [];
     for (const [bot, re] of BOT_RE) for (const m of s.matchAll(re)) marks.push({ bot, at: m.index });
     if (!marks.length) continue;

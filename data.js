@@ -51,10 +51,14 @@ window.DATA = {
       src: "Sensor Tower", url: "https://sensortower.com/blog/state-of-ai-2026" },
     { name: "DeepSeek", users: 123, minutes: 136.7, when: "сентябрь 2026, только Китай", whenEn: "September 2026, China only",
       src: "QuestMobile", url: "https://axis-intelligence.com/deepseek-statistics/" },
+    { name: "Yuanbao", users: 37.3, minutes: 78.6, when: "сентябрь 2026, только Китай", whenEn: "September 2026, China only",
+      src: "QuestMobile", url: "https://finance.sina.com.cn/tech/it/2026-11-04/doc-inixqnss6091431.shtml" },
   ],
 
   // 4. ЗА БОРТОМ: не хватает людей или минут. Появятся цифры, перенеси в bots.
   missing: [
+    { name: "Qianwen", why: "158 млн в месяц в Китае, сентябрь 2026; минут нет",
+      whyEn: "158 million a month in China, September 2026; no figure for minutes" },
     { name: "Meta AI", why: "1,2 млрд в месяц, но это вместе с кнопкой в WhatsApp и Instagram; минут нет",
       whyEn: "1.2 billion a month, but that includes the button inside WhatsApp and Instagram; no figure for minutes" },
     { name: "Copilot", why: "оценки от 150 до 420 млн в месяц; минут в месяц нет",
